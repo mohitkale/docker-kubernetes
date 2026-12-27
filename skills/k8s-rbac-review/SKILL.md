@@ -1,7 +1,8 @@
 ---
-name: rbac-review
+name: k8s-rbac-review
 description: Audit Kubernetes RBAC for overly broad permissions. Use when the user asks to review roles, service accounts, or role bindings for least privilege, or wants to know what a specific principal can do in the cluster.
-argument-hint: "[namespace]"
+license: MIT
+compatibility: Needs kubectl with access to the cluster.
 allowed-tools: Bash(kubectl get *) Bash(kubectl describe *) Bash(kubectl auth can-i *) Read Grep Glob
 ---
 
@@ -11,7 +12,7 @@ Review RBAC definitions and flag overly broad permissions.
 
 ## Inputs
 
-`$ARGUMENTS` is an optional namespace. If empty, audit cluster-wide RBAC (ClusterRole, ClusterRoleBinding) and ask whether the user also wants to audit a specific namespace. Only run namespace-scoped Role, RoleBinding, and ServiceAccount commands when a namespace is provided or confirmed.
+The user may name a namespace. If they do not, audit cluster-wide RBAC (ClusterRole, ClusterRoleBinding) and ask whether the user also wants to audit a specific namespace. Only run namespace-scoped Role, RoleBinding, and ServiceAccount commands when a namespace is provided or confirmed.
 
 ## Workflow
 

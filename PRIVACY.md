@@ -1,4 +1,4 @@
-# Privacy policy: docker-kubernetes (Claude Code plugin)
+# Privacy policy: docker-kubernetes
 
 **Last updated:** 2026-12-27  
 
@@ -20,7 +20,9 @@ The maintainers of this repository **do not** receive your source code, reposito
 
 **Session hooks:** Optional Node.js scripts under `hooks/` may read files in your **current working directory** (for example to detect a `Dockerfile`, Compose files, or chart markers) and emit short text as **additional context** inside your Claude Code session. That runs locally where Claude Code is installed. This plugin does not send that output to a separate server operated by the plugin authors.
 
-**Image review:** `bin/image-review.js` reads the settings and layer history of a local image through Docker. It shows the names of possible secrets, never their values, and sends nothing. If you agree to run Trivy, Grype, or Docker Scout, that tool's own data handling applies.
+**Image review:** `skills/docker-image-review/scripts/image-review.cjs` reads the settings and layer history of a local image through Docker. It shows the names of possible secrets, never their values, and sends nothing. If you agree to run Trivy, Grype, or Docker Scout, that tool's own data handling applies.
+
+**Other agents:** the skills also work outside Claude Code. The company behind the agent you use then handles your prompts and tool results, under its own terms. The hooks do not run there.
 
 **Third parties**
 

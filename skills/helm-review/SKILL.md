@@ -1,7 +1,7 @@
 ---
 name: helm-review
 description: Review a Helm chart for security issues, correctness, and production readiness. Use when the user asks to audit a chart, review a chart before deploying, or find issues in a chart they inherited.
-argument-hint: "[chart-path]"
+license: MIT
 allowed-tools: Read Glob Grep
 ---
 
@@ -11,7 +11,7 @@ Audit a Helm chart for security issues, missing best practices, and template cor
 
 ## Inputs
 
-`$ARGUMENTS` is the path to the chart directory. If empty, look for a `Chart.yaml` file starting from the current directory. If you find more than one, ask the user which chart to review.
+The user gives the path to the chart directory. If they do not, look for a `Chart.yaml` file starting from the current directory. If you find more than one, ask the user which chart to review.
 
 ## Review checklist
 

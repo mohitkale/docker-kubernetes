@@ -1,7 +1,8 @@
 ---
 name: k8s-debug
 description: Investigate a failing Kubernetes pod or workload by pulling events, logs, and describe output. Use when the user reports a CrashLoopBackOff, ImagePullBackOff, OOMKilled, Pending pod, Init container failure, or any pod that is not Running and Ready.
-argument-hint: "<pod-name> [namespace]"
+license: MIT
+compatibility: Needs kubectl with access to the cluster.
 allowed-tools: Bash(kubectl get *) Bash(kubectl describe *) Bash(kubectl logs *) Bash(kubectl events *) Bash(kubectl top *) Bash(kubectl rollout status *) Bash(kubectl rollout history *) Read Grep
 ---
 
@@ -11,7 +12,7 @@ Explain why a pod is not Running and Ready, and suggest a concrete fix.
 
 ## Inputs
 
-`$ARGUMENTS` should be the pod name followed by an optional namespace. Examples:
+The user gives the pod name and, if they want, a namespace. Examples:
 
 - `api-7c4d8b9f5d-xzq4p`
 - `my-pod default`
@@ -151,7 +152,7 @@ kubectl rollout status deployment/api -n default
 
 ## Reference
 
-If you encounter a pod status or event you do not immediately recognise, read `reference/pod-error-patterns.md` from the plugin root. It documents 10+ common patterns (CrashLoopBackOff, ImagePullBackOff, OOMKilled, Pending, Evicted, etc.) with the exact kubectl output, root causes, and fix commands. Do not read by default; only when a pattern is unfamiliar.
+If you encounter a pod status or event you do not immediately recognise, read [references/pod-error-patterns.md](references/pod-error-patterns.md). It documents 10+ common patterns (CrashLoopBackOff, ImagePullBackOff, OOMKilled, Pending, Evicted, etc.) with the exact kubectl output, root causes, and fix commands. Do not read by default; only when a pattern is unfamiliar.
 
 ## Do not
 

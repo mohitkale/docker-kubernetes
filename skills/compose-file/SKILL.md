@@ -1,7 +1,7 @@
 ---
-name: compose
+name: compose-file
 description: Generate or update a Compose file (compose.yaml or docker-compose.yml) for a multi-service local development setup. Use when the user asks to create a docker-compose file, add a service to an existing compose setup, or stand up local dependencies like Postgres, Redis, MongoDB, or RabbitMQ.
-argument-hint: "[services-description]"
+license: MIT
 allowed-tools: Read Write Edit Glob
 ---
 
@@ -11,19 +11,19 @@ Create or update a Compose file that runs the project and its local dependencies
 
 ## Inputs
 
-`$ARGUMENTS` describes the services the user wants. Examples:
+The user says which services they want. Examples:
 
 - `postgres and redis`
 - `my Node app plus Postgres 18 and Redis 8`
 - `add a RabbitMQ service to the existing compose file`
 
-If `$ARGUMENTS` is empty, read the project to infer what the app needs (look for Prisma, Sequelize, psycopg, Redis clients, Mongoose, etc.) and ask the user to confirm before generating.
+If the user names no services, read the project to infer what the app needs (look for Prisma, Sequelize, psycopg, Redis clients, Mongoose, etc.) and ask the user to confirm before generating.
 
 ## Detection
 
 1. Check if a `compose.yaml`, `compose.yml`, `docker-compose.yaml`, or `docker-compose.yml` already exists. If one does, edit that file and keep its name. For a new file, use `compose.yaml`, the name Compose prefers.
 2. Check if a `Dockerfile` exists. If not, mention to the user that the app service will need one.
-3. Use Glob and Read to detect common libraries in the project's package manifests. This helps when the user says "plus its usual dependencies."
+3. Look for common libraries in the project's package manifests. This helps when the user says "plus its usual dependencies."
 
 ## Required characteristics
 

@@ -225,6 +225,6 @@ kubectl get networkpolicies -n <ns> -o yaml
 
 A NetworkPolicy with an empty `podSelector: {}` matches every pod in the namespace; a missing egress or ingress rule then blocks traffic. Add the specific rule required.
 
-## When to escalate
+## When nothing matches
 
-If the above do not match, hand off to `pod-forensics` (agent) with the full `kubectl describe` output and 200+ lines of logs. The agent can iterate on hypotheses faster than a single pass in a chat.
+Collect the full `kubectl describe` output and at least 200 lines of logs. Say what you ruled out, and ask the user what changed before the pod started failing.

@@ -1,5 +1,5 @@
 ---
-description: Run the full Docker and Kubernetes audit pass in one command. Chains doctor, events, rbac-review, and helm-review (if Helm charts are detected) into a single report. Use as a pre-release or pre-handoff check to surface everything the plugin can find in one pass.
+description: Run the full Docker and Kubernetes audit pass in one command. Chains doctor, events, k8s-rbac-review, and helm-review (if Helm charts are detected) into a single report. Use as a pre-release or pre-handoff check to surface everything the plugin can find in one pass.
 argument-hint: "[namespace]"
 allowed-tools: Bash(docker version *) Bash(docker context *) Bash(docker ps *) Bash(docker info *) Bash(docker system df *) Bash(docker compose *) Bash(docker-compose *) Bash(kubectl version *) Bash(kubectl config *) Bash(kubectl cluster-info *) Bash(kubectl get *) Bash(kubectl describe *) Bash(kubectl auth *) Read Glob Grep
 ---
@@ -26,9 +26,9 @@ Run the same flow as `/docker-kubernetes:doctor`. Report Docker daemon, Compose 
 
 Run the same flow as `/docker-kubernetes:events <namespace> Warning`. Limit the report to the latest 30 retained events. Collapse by object.
 
-### Step 3: RBAC review (from `rbac-review`)
+### Step 3: RBAC review (from `k8s-rbac-review`)
 
-Run the same flow as `/docker-kubernetes:rbac-review <namespace>`. Report overly broad ClusterRoles, ClusterRoleBindings, wildcards, and service accounts with cluster-admin equivalents.
+Run the same flow as `/docker-kubernetes:k8s-rbac-review <namespace>`. Report overly broad ClusterRoles, ClusterRoleBindings, wildcards, and service accounts with cluster-admin equivalents.
 
 ### Step 4: Helm chart review (from `helm-review`), only if Helm charts present
 

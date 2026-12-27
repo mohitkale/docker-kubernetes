@@ -1,7 +1,8 @@
 ---
 name: docker-debug
 description: Diagnose why a Docker build is failing or why a container will not start or is crashing. Use when the user says a Docker build is broken, a container exits immediately, a container is in a restart loop, or they cannot understand error output from Docker.
-argument-hint: "[container-id-or-error-context]"
+license: MIT
+compatibility: Needs the Docker CLI.
 allowed-tools: Bash(docker ps *) Bash(docker ps) Bash(docker logs *) Bash(docker inspect *) Bash(docker events *) Bash(docker version *) Bash(docker info *) Bash(docker image *) Bash(docker history *) Bash(docker compose ps *) Bash(docker compose ps) Bash(docker compose logs *) Bash(docker compose config *) Bash(docker compose config) Bash(docker compose top *) Bash(docker-compose ps *) Bash(docker-compose logs *) Bash(docker-compose config *) Bash(docker-compose top *) Read Grep
 ---
 
@@ -11,7 +12,7 @@ Find the root cause of a Docker build or runtime failure and suggest a concrete 
 
 ## Inputs
 
-`$ARGUMENTS` is optional context: a container name or ID, an error message, or a file path to build output. If empty, ask the user which build or container is failing.
+The user may give a container name or ID, an error message, or a file path to build output. If they give nothing, ask the user which build or container is failing.
 
 ## Investigation workflow
 
