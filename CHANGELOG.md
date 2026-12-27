@@ -4,6 +4,32 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.1.2] - 2026-12-27
+
+### Added
+
+- `manifest` and `manifest-author` now cover Gateway API (`Gateway` and `HTTPRoute`), with rules for choosing between Gateway API and Ingress.
+- `k8s-debug` checks `HTTPRoute` and `Gateway` status when traffic does not reach a healthy Service.
+- Tests that fail when retired versions or APIs come back into the guidance, and when the two manifests disagree on the version.
+
+### Changed
+
+- New Compose files are named `compose.yaml`. Existing file names are kept.
+- The README leads with the marketplace install. The ZIP link no longer needs a version number.
+- CI runs on Node.js 24 with current action versions.
+
+### Fixed
+
+- Dockerfile examples use Node.js 24. Node.js 20 reached end of life in April 2026.
+- Compose examples use Postgres 18 with its new volume path, `/var/lib/postgresql`. Postgres 18 and later refuse to start with a volume at the old path.
+- Redis examples use 8.12.
+- Ingress examples no longer assume the `nginx` class. The community ingress-nginx controller was retired in March 2026.
+- Service checks use EndpointSlices. The Endpoints API is deprecated since Kubernetes 1.33.
+- Exit code 137 is described as SIGKILL, with `OOMKilled` as the check that confirms a memory problem.
+- `docker-debug` reads mounts from `.Mounts`, which lists every mount.
+- `runtime-check` recommends kubeconform. kubeval is no longer maintained.
+- The Compose skill no longer suggests MinIO, whose repository is archived.
+
 ## [1.1.1] - 2026-07-28
 
 ### Added

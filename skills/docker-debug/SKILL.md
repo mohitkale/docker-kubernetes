@@ -34,9 +34,9 @@ Find the root cause of a Docker build or runtime failure and suggest a concrete 
    - `.State.ExitCode` and `.State.Error`
    - `.State.OOMKilled` (true means out of memory)
    - `.Config.Cmd`, `.Config.Entrypoint`, `.Config.Env`
-   - `.HostConfig.Mounts` and `.NetworkSettings.Ports`
+   - `.Mounts` and `.NetworkSettings.Ports`
 4. Common runtime failures and what to check:
-   - **Exit code 137**: killed by OOM. Raise memory limit or reduce memory usage.
+   - **Exit code 137**: the process got SIGKILL. If `.State.OOMKilled` is true, raise the memory limit or reduce memory usage. If it is false, something else killed it, such as `docker kill`, a `docker stop` that timed out, or the host running out of memory.
    - **Exit code 139**: segfault. Check the image architecture.
    - **Exit code 126 or 127**: command not found or not executable. Check `CMD` and `ENTRYPOINT` syntax and the file permissions.
    - **Restart loop with immediate exit**: the process exits on startup. Read logs for the actual error.
@@ -75,7 +75,7 @@ $ docker inspect my-api --format '{{.State.ExitCode}}'
 127
 ```
 
-**Fix**: the runtime stage uses `python:3.12-slim` but the `CMD` runs `node server.js`. Change the runtime base image to `node:20-alpine`, or change the `CMD` to the correct entrypoint for Python.
+**Fix**: the runtime stage uses `python:3.14-slim` but the `CMD` runs `node server.js`. Change the runtime base image to `node:24-alpine`, or change the `CMD` to the correct entrypoint for Python.
 
 **Next step**:
 ```bash

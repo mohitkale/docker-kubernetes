@@ -19,10 +19,11 @@ Go through each item and report findings. Mark each as `pass`, `warn`, or `fail`
 
 ### Chart metadata (`Chart.yaml`)
 
-1. `apiVersion: v2` (v1 is legacy).
+1. `apiVersion: v2` (v1 is legacy, and chart API v3 is still experimental in Helm 4).
 2. `version` follows semver.
 3. `appVersion` matches the app being shipped.
 4. `dependencies` have pinned versions, not ranges.
+5. `kubeVersion` states the supported Kubernetes range when the chart relies on newer APIs.
 
 ### Values (`values.yaml`)
 
@@ -41,10 +42,11 @@ Go through each item and report findings. Mark each as `pass`, `warn`, or `fail`
    - Has `resources` set from values, not hardcoded.
 2. Every `Service` uses a selector that matches the workload's labels.
 3. A `ServiceAccount` is created and used by the workload. Do not default to the namespace default service account.
-4. Any `Ingress` uses `networking.k8s.io/v1` and includes TLS config when the chart exposes a public endpoint.
-5. A `NetworkPolicy` is present or the chart documents that the user should add one.
-6. Common labels (`app.kubernetes.io/name`, `app.kubernetes.io/instance`, `app.kubernetes.io/version`) are applied via a `_helpers.tpl` helper.
-7. Template functions are used correctly:
+4. Any `Ingress` uses `networking.k8s.io/v1` and includes TLS config when the chart exposes a public endpoint. Any `Gateway` or `HTTPRoute` uses `gateway.networking.k8s.io/v1`.
+5. Flag templates that depend on `nginx.ingress.kubernetes.io/*` annotations as `warn`. The community ingress-nginx controller was retired in March 2026 and gets no security fixes. Suggest a Gateway API route or a maintained controller.
+6. A `NetworkPolicy` is present or the chart documents that the user should add one.
+7. Common labels (`app.kubernetes.io/name`, `app.kubernetes.io/instance`, `app.kubernetes.io/version`) are applied via a `_helpers.tpl` helper.
+8. Template functions are used correctly:
    - `include` is preferred over `template` inside other templates.
    - `toYaml` has `nindent` or `indent` applied when used for blocks.
    - `required` is used for mandatory values.
@@ -59,6 +61,7 @@ Go through each item and report findings. Mark each as `pass`, `warn`, or `fail`
 1. A `templates/tests/` directory or a `helm test` target exists.
 2. If `helm lint` output is present in the repo or provided by the user, review it for errors. If not, mark linting as unverified rather than claiming it passed.
 3. If `helm template` output is present in the repo or provided by the user, review it for rendering errors. If not, mark template rendering as unverified rather than claiming it passed.
+4. If CI pins Helm 3, note that its security fixes end on February 10, 2027 and suggest testing the chart with Helm 4.
 
 ## Output format
 

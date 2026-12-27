@@ -81,13 +81,13 @@ Print a short structured report. Example:
 ```
 Docker and Kubernetes environment
 ---------------------------------
-Docker daemon:    running, version 27.3.1
+Docker daemon:    running, version 29.6.2
 Docker context:   default
-Compose:          available, v2.29.7
+Compose:          available, v5.8.1
 Containers:       3 running, 5 stopped
 Disk:             images 4.2 GB, build cache 1.8 GB
 
-kubectl:          installed, client v1.30.2, server v1.30.3
+kubectl:          installed, client v1.37.4, server v1.37.5
 Cluster context:  docker-desktop
 Cluster reach:    ok
 Non-running pods: none

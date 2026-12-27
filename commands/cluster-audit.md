@@ -45,8 +45,8 @@ Namespace: production        Context: aks-prod-eastus
 
 Environment
 -----------
-Docker:          running (27.3.1)
-kubectl:         v1.30.2 (client), v1.30.3 (server)
+Docker:          running (29.6.2)
+kubectl:         v1.37.4 (client), v1.37.5 (server)
 Cluster reach:   ok
 Non-running pods: 2 (see below)
 
@@ -65,7 +65,7 @@ High (4):
 Medium (3):
 - 3 service accounts in kube-system do not automount tokens
 - Helm chart uses hardcoded image tag "latest" in values.yaml
-- Helm chart does not pin Kubernetes API version in Chart.yaml
+- Helm chart does not set kubeVersion in Chart.yaml
 
 Suggested next steps
 --------------------
