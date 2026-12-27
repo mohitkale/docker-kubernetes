@@ -1,6 +1,6 @@
 # Privacy policy: docker-kubernetes (Claude Code plugin)
 
-**Last updated:** 2026-04-19  
+**Last updated:** 2026-12-27  
 
 **Repository:** https://github.com/mohitkale/docker-kubernetes  
 
@@ -19,6 +19,8 @@ A developer plugin for **Docker** and **Kubernetes** workflows (for example Dock
 The maintainers of this repository **do not** receive your source code, repository contents, or Claude conversations through this plugin. The plugin is a set of local files (skills, commands, hooks, and agents) consumed by Claude Code on your machine.
 
 **Session hooks:** Optional Node.js scripts under `hooks/` may read files in your **current working directory** (for example to detect a `Dockerfile`, Compose files, or chart markers) and emit short text as **additional context** inside your Claude Code session. That runs locally where Claude Code is installed. This plugin does not send that output to a separate server operated by the plugin authors.
+
+**Image review:** `bin/image-review.js` reads the settings and layer history of a local image through Docker. It shows the names of possible secrets, never their values, and sends nothing. If you agree to run Trivy, Grype, or Docker Scout, that tool's own data handling applies.
 
 **Third parties**
 

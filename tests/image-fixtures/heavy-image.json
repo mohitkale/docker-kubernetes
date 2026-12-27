@@ -1,0 +1,74 @@
+{
+  "now": "2026-12-01T00:00:00Z",
+  "commands": {
+    "inspect": {
+      "stdout": [
+        {
+          "Created": "2026-06-01T00:00:00Z",
+          "Os": "linux",
+          "Architecture": "amd64",
+          "Config": {
+            "User": "",
+            "Env": [
+              "PATH=/usr/local/bin:/usr/bin:/bin",
+              "DB_PASSWORD=example-value-1",
+              "POSTGRES_PASSWORD_FILE=/run/secrets/pg"
+            ]
+          }
+        }
+      ]
+    },
+    "history": {
+      "stdout": [
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "CMD [\"node\" \"server.js\"]",
+          "ID": "<missing>",
+          "Size": "0"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "RUN |1 NPM_TOKEN=example-value-2 /bin/sh -c chown -R node:node /app # buildkit",
+          "ID": "<missing>",
+          "Size": "260000000"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "RUN |1 NPM_TOKEN=example-value-2 /bin/sh -c npm ci # buildkit",
+          "ID": "<missing>",
+          "Size": "240000000"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "ARG NPM_TOKEN=example-value-2",
+          "ID": "<missing>",
+          "Size": "0"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "COPY . . # buildkit",
+          "ID": "<missing>",
+          "Size": "180000000"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "RUN /bin/sh -c apt-get update && apt-get install -y build-essential # buildkit",
+          "ID": "<missing>",
+          "Size": "330000000"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "ENV DB_PASSWORD=example-value-1",
+          "ID": "<missing>",
+          "Size": "0"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "/bin/sh -c #(nop) ADD file:0123456789abcdef in / ",
+          "ID": "<missing>",
+          "Size": "120000000"
+        }
+      ]
+    }
+  }
+}

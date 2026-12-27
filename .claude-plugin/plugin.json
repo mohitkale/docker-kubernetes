@@ -1,7 +1,7 @@
 {
   "name": "docker-kubernetes",
-  "version": "1.1.2",
-  "description": "Generate Dockerfiles and Kubernetes manifests, debug failing containers and pods, and audit Helm charts and RBAC. Opinionated, safety-conscious workflows for Docker and Kubernetes from local builds through production clusters.",
+  "version": "1.2.0",
+  "description": "Build, review, and debug Docker images and Kubernetes workloads. Generate Dockerfiles, Compose files, and manifests, explain image size and vulnerability fixes in plain words, and audit Helm charts and RBAC.",
   "author": {
     "name": "Mohit Kale"
   },
@@ -16,7 +16,9 @@
     "devops",
     "dockerfile",
     "docker-compose",
-    "manifest"
+    "manifest",
+    "image-size",
+    "vulnerabilities"
   ],
   "homepage": "https://github.com/mohitkale/docker-kubernetes",
   "repository": "https://github.com/mohitkale/docker-kubernetes.git"

@@ -8,6 +8,8 @@ const ROOT = path.join(__dirname, "..");
 const SESSION_HOOK = path.join(ROOT, "hooks", "session-start.js");
 const POST_HOOK = path.join(ROOT, "hooks", "post-tool-use.js");
 const RUNTIME_CHECK = path.join(ROOT, "bin", "runtime-check.js");
+const IMAGE_REVIEW = path.join(ROOT, "bin", "image-review.js");
+const IMAGE_FIXTURES = path.join(__dirname, "image-fixtures");
 const SMOKE_TEST = path.join(ROOT, "bin", "smoke-test.js");
 const K8S_DEBUG_SKILL = path.join(ROOT, "skills", "k8s-debug", "SKILL.md");
 const MANIFEST_SKILL = path.join(ROOT, "skills", "manifest", "SKILL.md");
@@ -129,6 +131,12 @@ function assertFrontmatter(files, label) {
       throw new Error(`${label} missing YAML frontmatter: ${path.relative(ROOT, filePath)}`);
     }
   }
+}
+
+function runImageReview(fixtureName, extraArgs = []) {
+  return spawnSync(process.execPath, [
+    IMAGE_REVIEW, "api:1.4.2", "--fixture", path.join(IMAGE_FIXTURES, fixtureName), ...extraArgs
+  ], { encoding: "utf8" });
 }
 
 function runFixtureSessionTests() {
@@ -319,6 +327,69 @@ runTest("post-tool-use ignores non-Bash tools", () => {
 
 runTest("post-tool-use tolerates invalid JSON", () => {
   expectSilent(runPostToolHook("not json"));
+});
+
+runTest("image-review explains size and safety problems", () => {
+  const { status, stdout, stderr } = runImageReview("heavy-image.json");
+  if (status !== 0) throw new Error(stderr);
+  for (const expected of [
+    "Size: 1.13 GB across 5 layers",
+    "330.0 MB (29%) RUN step: apt-get install, history line 6",
+    "DB_PASSWORD (environment variable), NPM_TOKEN (build argument)",
+    "The container runs as root",
+    "npm ci --omit=dev",
+    "Compilers or build tools are in the final image",
+    "COPY --chown=user:group",
+    "Add a .dockerignore file",
+    "The image was built 183 days ago",
+    "Package lists were left behind",
+    "Vulnerabilities: not checked"
+  ]) expectIncludes(stdout, expected);
+});
+
+runTest("image-review never prints secret values", () => {
+  const { stdout, stderr } = runImageReview("heavy-image.json");
+  if (/example-value/.test(stdout + stderr)) throw new Error("a secret value was printed");
+  if (/POSTGRES_PASSWORD_FILE/.test(stdout)) throw new Error("a secret file path was reported as a secret");
+});
+
+runTest("image-review has no findings for a lean image", () => {
+  const { status, stdout, stderr } = runImageReview("lean-image.json");
+  if (status !== 0) throw new Error(stderr);
+  expectIncludes(stdout, "Size: 52.8 MB across 4 layers");
+  expectIncludes(stdout, "None from the layer and configuration checks.");
+});
+
+runTest("image-review groups a Trivy report by package and fix", () => {
+  const { stdout } = runImageReview("lean-image.json", ["--scan", path.join(IMAGE_FIXTURES, "trivy-report.json")]);
+  expectIncludes(stdout, "5 total, 1 critical, 3 high, 1 medium");
+  expectIncludes(stdout, "1. [critical] libexample 1.0-1: 2 known problems");
+  expectIncludes(stdout, "Rebuild with docker build --pull");
+  expectIncludes(stdout, "One of the app's packages");
+  expectIncludes(stdout, "Bundled with npm in the base image");
+  expectIncludes(stdout, "No fixed version is listed yet");
+});
+
+runTest("image-review reads a Grype report", () => {
+  const { stdout } = runImageReview("lean-image.json", ["--scan", path.join(IMAGE_FIXTURES, "grype-report.json")]);
+  expectIncludes(stdout, "Grype report for docker:api:1.4.2): 3 total, 1 critical, 1 high, 0 medium, 1 low");
+  expectIncludes(stdout, "Fixed in: 3.1.5-r0");
+});
+
+runTest("image-review rejects unknown reports, missing images, and options as image names", () => {
+  const unknown = runImageReview("lean-image.json", ["--scan", PLUGIN_JSON]);
+  if (unknown.status !== 1) throw new Error("an unknown report was accepted");
+  expectIncludes(unknown.stderr, "not a Trivy or Grype JSON report");
+  const missing = runImageReview("missing-image.json");
+  if (missing.status !== 1) throw new Error("a missing image did not fail");
+  expectIncludes(missing.stderr, "is not on this machine");
+  const option = spawnSync(process.execPath, [IMAGE_REVIEW, "--rm"], { encoding: "utf8" });
+  if (option.status !== 1) throw new Error("an option was accepted as an image name");
+});
+
+runTest("image-review only runs read-only Docker commands", () => {
+  const calls = [...readText(IMAGE_REVIEW).matchAll(/docker\(\["(\w+)", "(\w+)"/g)].map(match => `${match[1]} ${match[2]}`);
+  if (calls.join() !== "image inspect,image history") throw new Error(`unexpected Docker calls: ${calls.join()}`);
 });
 
 runTest("runtime-check fixture reports WSL path", () => {

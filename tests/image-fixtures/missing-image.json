@@ -1,0 +1,8 @@
+{
+  "commands": {
+    "inspect": {
+      "status": 1,
+      "stderr": "Error response from daemon: No such image: api:1.4.2"
+    }
+  }
+}

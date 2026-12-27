@@ -1,0 +1,54 @@
+{
+  "now": "2026-12-01T00:00:00Z",
+  "commands": {
+    "inspect": {
+      "stdout": [
+        {
+          "Created": "2026-11-20T00:00:00Z",
+          "Os": "linux",
+          "Architecture": "arm64",
+          "Config": {
+            "User": "node",
+            "Env": [
+              "NODE_ENV=production"
+            ]
+          }
+        }
+      ]
+    },
+    "history": {
+      "stdout": [
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "USER node",
+          "ID": "<missing>",
+          "Size": "0"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "COPY --chown=node:node /app/dist ./dist # buildkit",
+          "ID": "<missing>",
+          "Size": "1.2MB"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "RUN /bin/sh -c npm ci --omit=dev # buildkit",
+          "ID": "<missing>",
+          "Size": "38.5MB"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "RUN /bin/sh -c apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/* # buildkit",
+          "ID": "<missing>",
+          "Size": "9.1MB"
+        },
+        {
+          "Comment": "buildkit.dockerfile.v0",
+          "CreatedBy": "RUN /bin/sh -c apk add --no-cache curl # buildkit",
+          "ID": "<missing>",
+          "Size": "4MB"
+        }
+      ]
+    }
+  }
+}
