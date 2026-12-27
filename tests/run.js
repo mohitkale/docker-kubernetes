@@ -13,6 +13,9 @@ const K8S_DEBUG_SKILL = path.join(ROOT, "skills", "k8s-debug", "SKILL.md");
 const MANIFEST_SKILL = path.join(ROOT, "skills", "manifest", "SKILL.md");
 const HOOKS_JSON = path.join(ROOT, "hooks", "hooks.json");
 const PLUGIN_JSON = path.join(ROOT, ".claude-plugin", "plugin.json");
+const MARKETPLACE_JSON = path.join(ROOT, ".claude-plugin", "marketplace.json");
+const CHANGELOG = path.join(ROOT, "CHANGELOG.md");
+const COMPOSE_SKILL = path.join(ROOT, "skills", "compose", "SKILL.md");
 const FIXTURES = path.join(__dirname, "fixtures");
 
 let pass = 0;
@@ -161,6 +164,15 @@ runTest("plugin.json parses", () => {
   return `${manifest.name} ${manifest.version}`;
 });
 
+runTest("plugin, marketplace, and changelog versions match", () => {
+  const { version } = JSON.parse(readText(PLUGIN_JSON));
+  const marketplaceVersion = JSON.parse(readText(MARKETPLACE_JSON)).plugins[0].version;
+  if (marketplaceVersion !== version) throw new Error(`marketplace has ${marketplaceVersion}, plugin has ${version}`);
+  const latest = readText(CHANGELOG).match(/^## \[([^\]]+)\]/m)[1];
+  if (latest !== version) throw new Error(`changelog has ${latest}, plugin has ${version}`);
+  return version;
+});
+
 runTest("hooks.json parses", () => {
   JSON.parse(readText(HOOKS_JSON));
 });
@@ -196,6 +208,44 @@ runTest("manifest examples use name and instance selector labels", () => {
   expectIncludes(source, "app.kubernetes.io/instance: api");
   expectIncludes(source, "app.kubernetes.io/instance: redis");
   expectIncludes(source, "app.kubernetes.io/name=<name>,app.kubernetes.io/instance=<instance>");
+});
+
+runTest("manifest skill covers Gateway API and Ingress", () => {
+  const source = readText(MANIFEST_SKILL);
+  expectIncludes(source, "apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway");
+  expectIncludes(source, "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute");
+  expectIncludes(source, "apiVersion: networking.k8s.io/v1\nkind: Ingress");
+});
+
+runTest("compose example mounts Postgres 18 data at the right path", () => {
+  const source = readText(COMPOSE_SKILL);
+  expectIncludes(source, "image: postgres:18");
+  if (/- db_data:\/var\/lib\/postgresql\/data/.test(source)) {
+    throw new Error("Postgres 18 and later store data under /var/lib/postgresql");
+  }
+});
+
+const retiredAdvice = [
+  ["Node.js 20 image", /node:20\b/],
+  ["Redis 7 image", /redis:7\b/],
+  ["ingress-nginx class in an example", /ingressClassName:\s*nginx\b/],
+  ["deprecated Endpoints lookup", /kubectl get (endpoints|ep)\b/],
+  ["pinned old Dockerfile syntax", /docker\/dockerfile:1\.\d/]
+];
+
+runTest("guidance has no retired versions or APIs", () => {
+  const guidance = ["skills", "agents", "commands", "reference"].flatMap(dir =>
+    walkFiles(path.join(ROOT, dir), filePath => filePath.endsWith(".md"))
+  );
+  const problems = [];
+  for (const filePath of guidance) {
+    const source = readText(filePath);
+    for (const [label, pattern] of retiredAdvice) {
+      if (pattern.test(source)) problems.push(`${path.relative(ROOT, filePath)}: ${label}`);
+    }
+  }
+  if (problems.length > 0) throw new Error(problems.join("; "));
+  return `${guidance.length} files`;
 });
 
 runTest("skills have frontmatter", () => {

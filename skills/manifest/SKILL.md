@@ -1,6 +1,6 @@
 ---
 name: manifest
-description: Generate Kubernetes manifests from a plain-English description of what to deploy. Use when the user asks to write a Deployment, Service, Ingress, ConfigMap, Secret, HorizontalPodAutoscaler, StatefulSet, or Job, or asks to turn a docker-compose file into Kubernetes manifests.
+description: Generate Kubernetes manifests from a plain-English description of what to deploy. Use when the user asks to write a Deployment, Service, Gateway, HTTPRoute, Ingress, ConfigMap, Secret, HorizontalPodAutoscaler, StatefulSet, or Job, or asks to turn a docker-compose file into Kubernetes manifests.
 argument-hint: "<description of the workload>"
 allowed-tools: Read Write Edit Glob
 ---
@@ -13,7 +13,7 @@ Write clean, idiomatic Kubernetes YAML for the workload described.
 
 `$ARGUMENTS` is a description of what to deploy. Examples:
 
-- `a Node app called api that talks to Postgres, 3 replicas, behind an Ingress at api.example.com`
+- `a Node app called api that talks to Postgres, 3 replicas, reachable at api.example.com`
 - `a Redis statefulset with 10Gi persistent storage`
 - `turn our docker-compose.yml into manifests for staging`
 
@@ -23,7 +23,7 @@ If `$ARGUMENTS` is vague, ask a small number of focused questions before generat
 - Replica count.
 - Ports the app listens on.
 - Whether it needs persistent storage.
-- Whether it needs to be reachable from outside the cluster.
+- Whether it needs to be reachable from outside the cluster and, if so, whether the cluster has a Gateway API or Ingress controller and which class it uses.
 
 ## Required characteristics
 
@@ -37,7 +37,17 @@ Every manifest you produce must follow these rules:
 6. **PodDisruptionBudget**: include one for workloads with more than one replica.
 7. **ConfigMap vs Secret**: non-sensitive config goes in a ConfigMap, secrets go in a Secret. Never put secrets in ConfigMaps.
 8. **Namespace**: if the user specified one, use it. Otherwise omit the namespace field so manifests stay namespace-agnostic.
-9. **API versions**: use the latest stable API versions: `apps/v1`, `networking.k8s.io/v1`, `autoscaling/v2`, `policy/v1`.
+9. **API versions**: use the latest stable API versions: `apps/v1`, `networking.k8s.io/v1`, `autoscaling/v2`, `policy/v1`, `gateway.networking.k8s.io/v1`.
+10. **External traffic**: choose between Gateway API and Ingress with the rules below.
+
+## Gateway API or Ingress
+
+Kubernetes recommends Gateway API over Ingress. The Ingress API is still supported and has no removal date, but it is frozen and gets no new features.
+
+- **Cluster has a Gateway API controller**: write an `HTTPRoute`. Attach it to the platform team's existing `Gateway` if there is one, and create a `Gateway` only when the user owns that layer.
+- **Cluster only has an Ingress controller, or the repo already uses Ingress**: write an `Ingress` and match the existing `ingressClassName`.
+- **Not known**: ask. Gateway API is a set of CRDs plus a controller, so the manifests do nothing on a cluster without them. The user can check with `kubectl get gatewayclass` and `kubectl get ingressclass`.
+- **New install of the community ingress-nginx controller**: do not recommend it. The project was retired in March 2026 and gets no security fixes. Existing installs keep running, so suggest planning a move. This is a different project from the NGINX Ingress Controller that F5 maintains.
 
 ## Output steps
 
@@ -137,7 +147,55 @@ spec:
       app.kubernetes.io/instance: api
 ```
 
+## Example: Gateway API with TLS
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: public
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  gatewayClassName: example-gateway-class  # from: kubectl get gatewayclass
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: api.example.com
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: api-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: api
+spec:
+  parentRefs:
+    - name: public
+      sectionName: https
+  hostnames:
+    - api.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: api
+          port: 80
+```
+
+The annotation only works when cert-manager runs with its Gateway API support turned on. Without cert-manager, create the `api-tls` Secret another way. `backendRefs` needs the Service port number, not its name.
+
 ## Example: Ingress with TLS
+
+Use this when the cluster has an Ingress controller and no Gateway API.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -147,7 +205,7 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
-  ingressClassName: nginx
+  ingressClassName: example-ingress-class  # from: kubectl get ingressclass
   tls:
     - hosts:
         - api.example.com
@@ -220,7 +278,7 @@ spec:
         fsGroup: 999
       containers:
         - name: redis
-          image: redis:7.2-alpine
+          image: redis:8.12-alpine
           ports:
             - containerPort: 6379
               name: redis
@@ -320,4 +378,5 @@ spec:
 - Do not set resource limits lower than requests.
 - Do not use `image: <name>` without a tag or digest.
 - Do not default to `runAsUser: 0` or leave `runAsNonRoot` unset.
-- Do not use deprecated API versions such as `extensions/v1beta1`, `apps/v1beta1`, or `networking.k8s.io/v1beta1`.
+- Do not use deprecated API versions such as `extensions/v1beta1`, `apps/v1beta1`, `networking.k8s.io/v1beta1`, `policy/v1beta1`, or `autoscaling/v2beta2`.
+- Do not write `Endpoints` objects. That API is deprecated since Kubernetes 1.33. Use `EndpointSlice` for a Service without a selector.

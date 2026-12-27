@@ -33,7 +33,7 @@ If `$ARGUMENTS` is empty, detect the language and framework by reading the proje
 ## Required Dockerfile characteristics
 
 1. **Multi-stage build**: separate the builder stage from the runtime stage. The runtime image should not contain build tools.
-2. **Pinned base images**: never use `latest`. Use a specific version and a minimal variant (alpine, slim, or distroless) where possible.
+2. **Pinned base images**: never use `latest`. Use a specific version and a minimal variant (alpine, slim, or distroless) where possible. Match the version the project declares (`engines`, `.nvmrc`, `requires-python`, `go.mod`). If that version is past its end of life, say so and offer the nearest supported LTS. Node.js 20 reached end of life in April 2026.
 3. **Non-root user**: the runtime stage must run as a non-root user.
 4. **Layer caching**: copy dependency manifests first, install dependencies, then copy the rest of the source. Source changes must not invalidate dependency layers.
 5. **EXPOSE and ports**: add an `EXPOSE` instruction that matches the application's listen port.
@@ -56,20 +56,20 @@ docker run --rm -p 3000:3000 my-app
 ## Example output for Node.js / Next.js
 
 ```dockerfile
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1
 
-FROM node:20.12-alpine AS deps
+FROM node:24.24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci
 
-FROM node:20.12-alpine AS builder
+FROM node:24.24-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
-FROM node:20.12-alpine AS runtime
+FROM node:24.24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
@@ -86,16 +86,16 @@ CMD ["node", "server.js"]
 ## Example output for Python / FastAPI
 
 ```dockerfile
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1
 
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 WORKDIR /app
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-FROM python:3.12-slim AS runtime
+FROM python:3.14-slim AS runtime
 WORKDIR /app
 ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN useradd -r -s /bin/false app

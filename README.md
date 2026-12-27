@@ -18,18 +18,9 @@ flowchart LR
     F --> G
 ```
 
-## Install on macOS or Windows
+## Install
 
-This plugin is designed for direct use from GitHub - no marketplace approval, API key, or MCP configuration required. Download the release ZIP, unzip it, and point Claude Code at the extracted folder.
-
-First, make sure Claude Code is installed and current:
-
-- **macOS:** `brew install --cask claude-code`, or use Anthropic's native installer.
-- **Windows PowerShell:** `winget install Anthropic.ClaudeCode`, or use Anthropic's native installer.
-
-### Install through Claude Code
-
-For an install that Claude Code can update later, run these commands inside a Claude Code session:
+You need [Claude Code](https://code.claude.com/docs/en/setup). Inside a Claude Code session, run:
 
 ```text
 /plugin marketplace add mohitkale/docker-kubernetes
@@ -37,49 +28,29 @@ For an install that Claude Code can update later, run these commands inside a Cl
 /reload-plugins
 ```
 
-Choose the install scope that suits you: **user** for every local project, **project** for collaborators, or **local** for this repository only. To get a later release, run `/plugin marketplace update docker-kubernetes-marketplace`, then use `/reload-plugins`.
+Then try it. Neither command changes anything on your machine or cluster:
 
-### macOS (Terminal)
+```text
+/docker-kubernetes:runtime-check
+/docker-kubernetes:doctor
+```
+
+Choose the install scope that suits you: **user** for all your projects, **project** to share it with collaborators, or **local** for this repository only. To update later, run `/plugin marketplace update docker-kubernetes-marketplace`, then `/reload-plugins`.
+
+If you want several of my plugins, add the shared marketplace once instead: `/plugin marketplace add mohitkale/claude-plugins`, then `/plugin install docker-kubernetes@mohitkale-plugins`.
+
+### Try it without installing
+
+Download the source and load it for one session. This works the same on macOS, Linux, and Windows:
+
+1. Download [the latest source as a ZIP](https://github.com/mohitkale/docker-kubernetes/archive/refs/heads/main.zip) and extract it.
+2. Start Claude Code with the extracted folder:
 
 ```bash
-mkdir -p "$HOME/Downloads/claude-plugins"
-cd "$HOME/Downloads/claude-plugins"
-curl -L -o docker-kubernetes-v1.1.1.zip \
-  https://github.com/mohitkale/docker-kubernetes/archive/refs/tags/v1.1.1.zip
-unzip docker-kubernetes-v1.1.1.zip
-claude --plugin-dir "$PWD/docker-kubernetes-1.1.1"
+claude --plugin-dir ./docker-kubernetes-main
 ```
 
-### Windows (PowerShell)
-
-```powershell
-$pluginHome = Join-Path $HOME 'Downloads\claude-plugins'
-New-Item -ItemType Directory -Force -Path $pluginHome | Out-Null
-$zipPath = Join-Path $pluginHome 'docker-kubernetes-v1.1.1.zip'
-Invoke-WebRequest `
-  -Uri 'https://github.com/mohitkale/docker-kubernetes/archive/refs/tags/v1.1.1.zip' `
-  -OutFile $zipPath
-Expand-Archive -Path $zipPath -DestinationPath $pluginHome -Force
-claude --plugin-dir (Join-Path $pluginHome 'docker-kubernetes-1.1.1')
-```
-
-The plugin is active for that Claude Code session. Keep the extracted folder in a stable location and reuse the final command whenever you want it.
-
-### Load the ZIP directly (optional)
-
-Claude Code **v2.1.128 or later** can load the ZIP without extracting it:
-
-```bash
-# macOS Terminal
-claude --plugin-dir "$HOME/Downloads/claude-plugins/docker-kubernetes-v1.1.1.zip"
-```
-
-```powershell
-# Windows PowerShell
-claude --plugin-dir (Join-Path $HOME 'Downloads\claude-plugins\docker-kubernetes-v1.1.1.zip')
-```
-
-If you cloned the repository instead, open a terminal at its root and run `claude --plugin-dir .`. Only download and load plugin code from a source you trust.
+If you cloned the repository, run `claude --plugin-dir .` from its root. Only load plugin code from a source you trust.
 
 ## What you can ask for
 
@@ -88,7 +59,7 @@ If you cloned the repository instead, open a terminal at its root and run `claud
 | “Why does this Docker build fail?” | Reading the build context, image metadata, logs, and Dockerfile to identify the root cause. |
 | “Add Postgres and Redis locally.” | Creating or improving a safe, health-checked Compose setup. |
 | “This pod is not starting.” | Pulling status, describe output, events, and the right logs without changing the cluster. |
-| “Make this app deployable.” | Writing production-minded Kubernetes manifests with resource limits, probes, labels, and security defaults. |
+| “Make this app deployable.” | Writing production-minded Kubernetes manifests with resource limits, probes, labels, security defaults, and a Gateway API route or Ingress. |
 | “Is this Helm chart ready?” | Reviewing chart metadata, templates, RBAC, resources, probes, and image practices. |
 | “Is this access too broad?” | Auditing Roles, ClusterRoles, bindings, and service-account permissions for least privilege. |
 
@@ -133,10 +104,10 @@ Fix: change command/args to match the image ENTRYPOINT and CMD.
 ### Start with safer manifests
 
 ```text
-/docker-kubernetes:manifest a Node API called catalog with 3 replicas and an Ingress
+/docker-kubernetes:manifest a Node API called catalog with 3 replicas, reachable at catalog.example.com
 ```
 
-DevKit will use consistent Kubernetes labels, a pinned image tag, resource requests and limits, probes, non-root execution, and a PodDisruptionBudget when appropriate.
+DevKit will use consistent Kubernetes labels, a pinned image tag, resource requests and limits, probes, non-root execution, and a PodDisruptionBudget when appropriate. For external traffic it writes a Gateway API `HTTPRoute` when your cluster supports it, and an Ingress otherwise.
 
 ### Check a chart before a release
 
@@ -183,13 +154,6 @@ The plugin itself has no package installation step. These tools unlock the match
 | Kubernetes workflows | `kubectl` and a valid context, such as Docker Desktop’s `docker-desktop` |
 | Helm rendering smoke checks | Helm on your PATH (`brew install helm` on macOS; `winget install Helm.Helm` on Windows) |
 | Hooks | Node.js on your PATH |
-
-Start with:
-
-```text
-/docker-kubernetes:runtime-check
-/docker-kubernetes:doctor
-```
 
 To run the deliberate local verification path:
 

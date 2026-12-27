@@ -326,7 +326,7 @@ function printReport(report) {
   else console.log("2. kubectl is missing. Live Kubernetes checks cannot run locally until kubectl and a kubeconfig or local cluster tool are available.");
 
   if (offlineValidator) console.log("3. Offline Kubernetes checks are possible with the detected Helm or schema validation tools.");
-  else console.log("3. No offline Kubernetes validators found. Add Helm, kubeconform, or kubeval for cluster-free manifest checks.");
+  else console.log("3. No offline Kubernetes validators found. Add Helm or kubeconform for cluster-free manifest checks.");
 }
 
 function main() {

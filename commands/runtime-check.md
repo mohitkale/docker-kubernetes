@@ -19,7 +19,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/runtime-check.js"
 4. The best local test path:
    - Host Docker on Linux, macOS, or Windows when a local daemon is available.
    - WSL Docker on Windows when Docker Desktop or the host daemon is unavailable.
-   - Helm, kubeconform, or kubeval for offline Kubernetes manifest checks on any OS.
+   - Helm or kubeconform for offline Kubernetes manifest checks on any OS. If only kubeval is present, say it is no longer maintained and recommend kubeconform.
    - Docker Desktop Kubernetes, kind, k3d, or minikube plus `kubectl` for live local Kubernetes checks.
    - A remote Docker context or remote/dev kubeconfig when local runtimes are blocked.
 

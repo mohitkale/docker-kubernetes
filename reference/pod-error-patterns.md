@@ -40,7 +40,7 @@ Failed to pull image "...": rpc error: code = NotFound desc = ...
 1. Image tag does not exist.
 2. Registry requires auth and no `imagePullSecrets` is referenced.
 3. Private registry hostname typo.
-4. Registry rate limit (Docker Hub unauthenticated limit is 100 pulls per 6 hours per IP).
+4. Registry rate limit (Docker Hub unauthenticated limit is 100 pulls per 6 hours per IPv4 address or IPv6 /64 subnet).
 
 **Fix pattern**
 
@@ -208,7 +208,7 @@ This is a symptom of the pod not being Ready, or the Service selector not matchi
 **Fix pattern**
 
 ```bash
-kubectl get endpoints <service-name>                # if empty, nothing matches
+kubectl get endpointslices -l kubernetes.io/service-name=<service-name>  # no addresses means nothing matches
 kubectl describe service <service-name>             # read Selector
 kubectl get pods --selector=<selector>              # confirm pods match
 ```

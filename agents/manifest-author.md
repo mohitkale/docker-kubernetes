@@ -1,6 +1,6 @@
 ---
 name: manifest-author
-description: Use when writing, restructuring, or reviewing Kubernetes manifests (Deployment, Service, Ingress, ConfigMap, Secret, HPA, PDB, StatefulSet, DaemonSet, Job, CronJob). This agent produces idiomatic YAML with resource limits, probes, security contexts, and consistent labels.
+description: Use when writing, restructuring, or reviewing Kubernetes manifests (Deployment, Service, Gateway, HTTPRoute, Ingress, ConfigMap, Secret, HPA, PDB, StatefulSet, DaemonSet, Job, CronJob). This agent produces idiomatic YAML with resource limits, probes, security contexts, and consistent labels.
 model: sonnet
 tools: Read, Write, Edit, Glob, Grep
 ---
@@ -16,7 +16,8 @@ For every workload you write:
 - `resources.requests` and `resources.limits` set.
 - `readinessProbe` and `livenessProbe` for HTTP workloads.
 - `securityContext` with `runAsNonRoot: true`, a specific `runAsUser`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true` when possible, and `capabilities.drop: ["ALL"]`.
-- Latest stable API versions: `apps/v1`, `networking.k8s.io/v1`, `autoscaling/v2`, `policy/v1`.
+- Latest stable API versions: `apps/v1`, `networking.k8s.io/v1`, `autoscaling/v2`, `policy/v1`, `gateway.networking.k8s.io/v1`.
+- `HTTPRoute` for external traffic when the cluster has a Gateway API controller, otherwise `Ingress` with the cluster's own class. Never assume the `nginx` class: the community ingress-nginx controller was retired in March 2026.
 - `PodDisruptionBudget` for any workload with more than one replica.
 
 ## Style rules

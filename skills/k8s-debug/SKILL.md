@@ -73,14 +73,23 @@ This shows whether new pods are coming up and what the previous revisions looked
 
 ### Step 5: Service endpoints (pod is Ready but callers cannot reach it)
 
-When the pod is Running and Ready but requests from other pods or from an Ingress fail, check that the Service has endpoints:
+When the pod is Running and Ready but requests from other pods or from an Ingress or Gateway fail, check that the Service has endpoints. Use EndpointSlices: the older Endpoints API is deprecated since Kubernetes 1.33.
 
 ```bash
-kubectl get endpoints <service> -n <ns>
+kubectl get endpointslices -n <ns> -l kubernetes.io/service-name=<service>
 kubectl describe service <service> -n <ns>
 ```
 
-If the endpoints list is empty, the Service `spec.selector` does not match any pod labels. Compare them side by side.
+If no slice lists an address, the Service `spec.selector` does not match any pod labels, or no matching pod is Ready. Compare the selector and labels side by side.
+
+If the endpoints are fine and traffic arrives through the Gateway API, check whether the route was accepted:
+
+```bash
+kubectl describe httproute <route> -n <ns>
+kubectl describe gateway <gateway> -n <gateway-ns>
+```
+
+In the route status, `Accepted: False` means the Gateway refused the route, often because of `allowedRoutes` or a hostname mismatch. `ResolvedRefs: False` means the backend Service name, port, or namespace is wrong.
 
 ### Step 6: NetworkPolicy (network calls blocked)
 
