@@ -29,7 +29,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log("Usage: node bin/image-review.js <image> [--scan report.json] [--platform os/arch]");
+  console.log("Usage: node scripts/image-review.cjs <image> [--scan report.json] [--platform os/arch]");
   console.log("");
   console.log("Reviews an image that is already on this machine. It does not pull, build, scan, or change anything.");
   console.log("--scan reads a JSON report that Trivy or Grype has already written.");

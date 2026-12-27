@@ -1,8 +1,9 @@
 ---
-name: image-review
+name: docker-image-review
 description: Review a built Docker image for size and known vulnerabilities, and explain each fix in plain words. Use when the user asks why an image is so big, how to make it smaller, whether an image is safe to ship, or what a Trivy, Grype, or Docker Scout report means.
-argument-hint: "<image[:tag]> [path to a Trivy or Grype JSON report]"
-allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/bin/image-review.js" *) Bash(docker image ls *) Read Grep Glob
+license: MIT
+compatibility: Needs Node.js 18 or later and the Docker CLI. Trivy, Grype, or Docker Scout is optional.
+allowed-tools: Bash(docker image ls *) Read Grep Glob
 ---
 
 # Review a Docker image
@@ -11,14 +12,14 @@ Find what makes an image big or risky, then explain each fix so that someone new
 
 ## Inputs
 
-`$ARGUMENTS` is an image that is already on this machine, such as `api:1.4.2`, and optionally the path to a scanner report. If no image is given, run `docker image ls` and ask which one to review.
+The user names an image that is already on this machine, such as `api:1.4.2`, and may give the path to a scanner report. If they name no image, run `docker image ls` and ask which one to review.
 
 ## Steps
 
-1. Run the bundled check. It reads the image's settings and layer history. It never prints secret values, and it never pulls, builds, or changes an image.
+1. Run the bundled check from this skill's folder, the folder that holds this file. Give any file as a full path. The check reads the image's settings and layer history. It never prints secret values, and it never pulls, builds, or changes an image.
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/image-review.js" "<image>"
+node scripts/image-review.cjs "<image>"
 ```
 
 2. If the image is not on this machine, stop and ask the user to build or pull it. Do not pull it yourself.

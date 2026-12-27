@@ -21,6 +21,7 @@ jobs:
           test -f LICENSE
           test -f CHANGELOG.md
           test -f .claude-plugin/plugin.json
+          test -f plugin.json
 
       - name: plugin.json is valid JSON with required fields
         run: |
@@ -87,3 +88,6 @@ jobs:
           else
             echo "no tests/run.js; skipping"
           fi
+
+      - name: Skills work on their own in any agent
+        run: node tests/skills.js

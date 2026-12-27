@@ -1,7 +1,7 @@
 ---
 name: dockerfile
 description: Generate a production-grade Dockerfile for the current project. Use this when the user asks to create a Dockerfile, dockerize or containerize a project, or when a project has no Dockerfile and the user wants to deploy it. Works for Node, Python, Go, Rust, Java, Ruby, PHP, and more.
-argument-hint: "[language-or-framework]"
+license: MIT
 allowed-tools: Read Write Glob
 ---
 
@@ -11,15 +11,15 @@ Create a Dockerfile for the current project that follows container best practice
 
 ## Inputs
 
-`$ARGUMENTS` is an optional hint about the language or framework.
+The user may name the language or framework.
 
 Examples: `node`, `python fastapi`, `go`, `rails`, `next.js`.
 
-If `$ARGUMENTS` is empty, detect the language and framework by reading the project files.
+If they do not, detect the language and framework by reading the project files.
 
-## Detection steps (run only when no argument is given)
+## Detection steps (only when the user names no language)
 
-1. Use Glob to look for these files at the project root:
+1. Look for these files at the project root:
    - `package.json` means Node.js. Read it to find the framework (Next.js, Express, NestJS, Nuxt).
    - `requirements.txt`, `pyproject.toml`, or `Pipfile` means Python. Read to find the framework (Django, Flask, FastAPI).
    - `go.mod` means Go.

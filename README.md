@@ -1,6 +1,6 @@
 # Docker and Kubernetes DevKit
 
-Give Claude Code a careful, practical DevOps teammate for Docker and Kubernetes work.
+Give your AI coding agent a careful, practical DevOps teammate for Docker and Kubernetes work. It is a full plugin for Claude Code, and its skills follow the open Agent Skills format that Codex, Cursor, and other agents read.
 
 Docker and Kubernetes DevKit helps turn the moments that normally send you hunting through logs into a short, evidence-backed conversation: a failing build, a pod that never starts, a Service with no endpoints, a chart that is almost ready to ship, or a manifest that needs to be safe by default.
 
@@ -8,7 +8,7 @@ It is designed to be useful on a laptop with Docker Desktop just as much as in a
 
 ```mermaid
 flowchart LR
-    A["Your Docker or Kubernetes question"] --> B["Claude Code"]
+    A["Your Docker or Kubernetes question"] --> B["Your AI coding agent"]
     B --> C["Docker and Kubernetes DevKit"]
     C --> D["Docker: builds, Compose, containers"]
     C --> E["Kubernetes: pods, events, manifests, RBAC"]
@@ -19,6 +19,8 @@ flowchart LR
 ```
 
 ## Install
+
+### Claude Code
 
 You need [Claude Code](https://code.claude.com/docs/en/setup). Inside a Claude Code session, run:
 
@@ -39,7 +41,7 @@ Choose the install scope that suits you: **user** for all your projects, **proje
 
 If you want several of my plugins, add the shared marketplace once instead: `/plugin marketplace add mohitkale/claude-plugins`, then `/plugin install docker-kubernetes@mohitkale-plugins`.
 
-### Try it without installing
+### Try it in Claude Code without installing
 
 Download the source and load it for one session. This works the same on macOS, Linux, and Windows:
 
@@ -51,6 +53,24 @@ claude --plugin-dir ./docker-kubernetes-main
 ```
 
 If you cloned the repository, run `claude --plugin-dir .` from its root. Only load plugin code from a source you trust.
+
+### Codex, Cursor, and other agents
+
+The skills use the open [Agent Skills](https://agentskills.io) format. Install them with the [`skills`](https://github.com/vercel-labs/skills) command, which needs Node.js 22.20 or later:
+
+```bash
+npx skills add mohitkale/docker-kubernetes
+```
+
+It asks which skills and which agent you want. To add one skill to Codex, for example:
+
+```bash
+npx skills add mohitkale/docker-kubernetes --skill k8s-debug --agent codex
+```
+
+Then ask in your own words, such as "why is this pod not starting?" In Codex you can also type `$` and the skill name.
+
+The skills follow the format, and tests check that each one works when its folder is copied alone. They have not been tested inside Codex or Cursor. Commands, subagents, and hooks come only with the Claude Code plugin.
 
 ## What you can ask for
 
@@ -105,7 +125,7 @@ Fix: change command/args to match the image ENTRYPOINT and CMD.
 ### Shrink an image and fix what is risky
 
 ```text
-/docker-kubernetes:image-review catalog:1.4.2
+/docker-kubernetes:docker-image-review catalog:1.4.2
 ```
 
 You get the biggest layers and a short list of fixes, each with the reason it matters:
@@ -126,7 +146,7 @@ The size review needs only Docker. For vulnerabilities, it reads a Trivy or Gryp
 ### Start with safer manifests
 
 ```text
-/docker-kubernetes:manifest a Node API called catalog with 3 replicas, reachable at catalog.example.com
+/docker-kubernetes:k8s-manifest a Node API called catalog with 3 replicas, reachable at catalog.example.com
 ```
 
 DevKit will use consistent Kubernetes labels, a pinned image tag, resource requests and limits, probes, non-root execution, and a PodDisruptionBudget when appropriate. For external traffic it writes a Gateway API `HTTPRoute` when your cluster supports it, and an Ingress otherwise.
@@ -141,7 +161,7 @@ The review is read-only. It points out concerns such as `latest` tags, missing p
 
 ## Commands
 
-Use commands from inside Claude Code with the `docker-kubernetes:` prefix.
+Use commands from inside Claude Code with the `docker-kubernetes:` prefix. In other agents, use the skill name without the prefix. `doctor`, `runtime-check`, `smoke-test`, `events`, and `cluster-audit` are Claude Code commands, not skills.
 
 | Command | Use it when… |
 |---|---|
@@ -151,21 +171,33 @@ Use commands from inside Claude Code with the `docker-kubernetes:` prefix.
 | `/docker-kubernetes:events [namespace] [Warning\|Normal]` | You need a recent, ordered event snapshot. |
 | `/docker-kubernetes:cluster-audit [namespace]` | You want one opt-in, read-only Docker/Kubernetes/RBAC/Helm review. |
 | `/docker-kubernetes:dockerfile [framework]` | You want a production-minded Dockerfile and `.dockerignore`. |
-| `/docker-kubernetes:compose [services]` | You want a local multi-service Compose setup. |
-| `/docker-kubernetes:image-review <image> [report.json]` | An image is too big, or you want to know which problems to fix before shipping it. |
+| `/docker-kubernetes:compose-file [services]` | You want a local multi-service Compose setup. |
+| `/docker-kubernetes:docker-image-review <image> [report.json]` | An image is too big, or you want to know which problems to fix before shipping it. |
 | `/docker-kubernetes:docker-debug [container-or-error]` | A build, image, or container is failing. |
 | `/docker-kubernetes:k8s-debug <pod> [namespace]` | A pod or workload is not healthy. |
-| `/docker-kubernetes:manifest <description>` | You want Kubernetes YAML from a plain-English description. |
+| `/docker-kubernetes:k8s-manifest <description>` | You want Kubernetes YAML from a plain-English description. |
 | `/docker-kubernetes:helm-review [chart-path]` | You want a static Helm chart review. |
-| `/docker-kubernetes:rbac-review [namespace]` | You want a least-privilege RBAC audit. |
+| `/docker-kubernetes:k8s-rbac-review [namespace]` | You want a least-privilege RBAC audit. |
+
+The old names `compose`, `manifest`, and `rbac-review` still work in Claude Code.
 
 ## Built to be safe around real infrastructure
 
 - Diagnostic commands use read-only Docker and Kubernetes operations by default.
 - Changes such as `kubectl apply`, `delete`, `patch`, `edit`, image removal, or pruning require your explicit approval.
 - The plugin does not print values from `.env` files or Kubernetes Secrets.
-- Session hooks only look for project markers such as Dockerfiles, Compose files, charts, and manifest folders. They do not send project data to a separate service.
+- In Claude Code, session hooks only look for project markers such as Dockerfiles, Compose files, charts, and manifest folders. They do not send project data to a separate service.
 - The optional smoke test creates a temporary scratch image and temporary files, then removes them. It does not apply Kubernetes resources or install a Helm release.
+
+Know which protection comes from where:
+
+| Protection | Claude Code plugin | Other agents |
+| --- | --- | --- |
+| Skills tell the agent to read first and ask before changes | Yes | Yes |
+| Reminders after commands such as `kubectl apply` | Yes, from a hook | No |
+| A lock that stops a change | No | No |
+
+Instructions guide an agent but cannot stop it. Keep your agent's own approval prompts on, and use a cluster login with only the access you need.
 
 ## Optional local tools
 
@@ -177,7 +209,7 @@ The plugin itself has no package installation step. These tools unlock the match
 | Kubernetes workflows | `kubectl` and a valid context, such as Docker Desktop’s `docker-desktop` |
 | Vulnerability review | Trivy, Grype, or Docker Scout, or a report one of them wrote |
 | Helm rendering smoke checks | Helm on your PATH (`brew install helm` on macOS; `winget install Helm.Helm` on Windows) |
-| Hooks | Node.js on your PATH |
+| Image review and hooks | Node.js 18 or later on your PATH |
 
 To run the deliberate local verification path:
 
@@ -199,7 +231,7 @@ When the tools are available, it checks all of the following without leaving a w
 ## Current boundaries
 
 - Helm review is intentionally static; it never runs `helm install` or `helm upgrade`.
-- The plugin has no vulnerability scanner of its own. `image-review` explains results from Trivy, Grype, or Docker Scout.
+- The plugin has no vulnerability scanner of its own. `docker-image-review` explains results from Trivy, Grype, or Docker Scout.
 - The plugin does not yet include Kustomize workflows or Helm chart generation.
 - Windows container scenarios are not specifically tuned.
 
@@ -207,6 +239,7 @@ When the tools are available, it checks all of the following without leaving a w
 
 ```bash
 node tests/run.js
+node tests/skills.js
 claude plugin validate .
 node bin/runtime-check.js
 node bin/smoke-test.js --target host

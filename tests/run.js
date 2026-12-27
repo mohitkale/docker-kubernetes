@@ -8,16 +8,16 @@ const ROOT = path.join(__dirname, "..");
 const SESSION_HOOK = path.join(ROOT, "hooks", "session-start.js");
 const POST_HOOK = path.join(ROOT, "hooks", "post-tool-use.js");
 const RUNTIME_CHECK = path.join(ROOT, "bin", "runtime-check.js");
-const IMAGE_REVIEW = path.join(ROOT, "bin", "image-review.js");
+const IMAGE_REVIEW = path.join(ROOT, "skills", "docker-image-review", "scripts", "image-review.cjs");
 const IMAGE_FIXTURES = path.join(__dirname, "image-fixtures");
 const SMOKE_TEST = path.join(ROOT, "bin", "smoke-test.js");
 const K8S_DEBUG_SKILL = path.join(ROOT, "skills", "k8s-debug", "SKILL.md");
-const MANIFEST_SKILL = path.join(ROOT, "skills", "manifest", "SKILL.md");
+const MANIFEST_SKILL = path.join(ROOT, "skills", "k8s-manifest");
 const HOOKS_JSON = path.join(ROOT, "hooks", "hooks.json");
 const PLUGIN_JSON = path.join(ROOT, ".claude-plugin", "plugin.json");
 const MARKETPLACE_JSON = path.join(ROOT, ".claude-plugin", "marketplace.json");
 const CHANGELOG = path.join(ROOT, "CHANGELOG.md");
-const COMPOSE_SKILL = path.join(ROOT, "skills", "compose", "SKILL.md");
+const COMPOSE_SKILL = path.join(ROOT, "skills", "compose-file", "SKILL.md");
 const FIXTURES = path.join(__dirname, "fixtures");
 
 let pass = 0;
@@ -212,14 +212,14 @@ runTest("k8s-debug handles a pod StartError without previous logs", () => {
 });
 
 runTest("manifest examples use name and instance selector labels", () => {
-  const source = readText(MANIFEST_SKILL);
+  const source = walkFiles(MANIFEST_SKILL, filePath => filePath.endsWith(".md")).map(readText).join("\n");
   expectIncludes(source, "app.kubernetes.io/instance: api");
   expectIncludes(source, "app.kubernetes.io/instance: redis");
   expectIncludes(source, "app.kubernetes.io/name=<name>,app.kubernetes.io/instance=<instance>");
 });
 
 runTest("manifest skill covers Gateway API and Ingress", () => {
-  const source = readText(MANIFEST_SKILL);
+  const source = walkFiles(MANIFEST_SKILL, filePath => filePath.endsWith(".md")).map(readText).join("\n");
   expectIncludes(source, "apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway");
   expectIncludes(source, "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute");
   expectIncludes(source, "apiVersion: networking.k8s.io/v1\nkind: Ingress");
@@ -242,7 +242,7 @@ const retiredAdvice = [
 ];
 
 runTest("guidance has no retired versions or APIs", () => {
-  const guidance = ["skills", "agents", "commands", "reference"].flatMap(dir =>
+  const guidance = ["skills", "agents", "commands"].flatMap(dir =>
     walkFiles(path.join(ROOT, dir), filePath => filePath.endsWith(".md"))
   );
   const problems = [];

@@ -17,10 +17,10 @@ if (has("Dockerfile") || has("Containerfile")) {
   findings.push("- Dockerfile detected. Use `/docker-kubernetes:docker-debug <container>` to diagnose build or runtime failures, or `/docker-kubernetes:dockerfile` to regenerate.");
 }
 if (has("docker-compose.yml") || has("docker-compose.yaml") || has("compose.yml") || has("compose.yaml")) {
-  findings.push("- docker-compose file detected. Use `/docker-kubernetes:compose` to review, extend, or add services.");
+  findings.push("- docker-compose file detected. Use `/docker-kubernetes:compose-file` to review, extend, or add services.");
 }
 if (isDir("k8s") || isDir("kubernetes") || isDir("manifests") || isDir("deploy")) {
-  findings.push("- Kubernetes manifest directory detected. Use `/docker-kubernetes:manifest` to add resources or `/docker-kubernetes:k8s-debug <pod>` to diagnose pods.");
+  findings.push("- Kubernetes manifest directory detected. Use `/docker-kubernetes:k8s-manifest` to add resources or `/docker-kubernetes:k8s-debug <pod>` to diagnose pods.");
 }
 if (has("Chart.yaml") || has("chart.yaml")) {
   findings.push("- Helm chart detected. Use `/docker-kubernetes:helm-review ./` to audit the chart for security and best practices.");
