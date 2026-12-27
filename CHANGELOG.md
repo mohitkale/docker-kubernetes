@@ -4,6 +4,14 @@ All notable changes to this plugin are documented here.
 
 The format is based on Keep a Changelog, and this plugin uses semantic versioning.
 
+## [1.2.0] - 2026-12-27
+
+### Added
+
+- `/docker-kubernetes:image-review` reviews a local image for size, stored secrets, root user, and build leftovers, and explains each fix in plain words.
+- It can read a Trivy or Grype JSON report and group the vulnerabilities by package and fix. It asks before it runs a scanner.
+- `bin/image-review.js`, a read-only script behind the skill. It shows the names of possible secrets, never their values.
+
 ## [1.1.2] - 2026-12-27
 
 ### Added

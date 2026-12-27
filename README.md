@@ -60,6 +60,7 @@ If you cloned the repository, run `claude --plugin-dir .` from its root. Only lo
 | “Add Postgres and Redis locally.” | Creating or improving a safe, health-checked Compose setup. |
 | “This pod is not starting.” | Pulling status, describe output, events, and the right logs without changing the cluster. |
 | “Make this app deployable.” | Writing production-minded Kubernetes manifests with resource limits, probes, labels, security defaults, and a Gateway API route or Ingress. |
+| “Why is this image so big, and is it safe?” | Finding the biggest layers, stored secrets, and vulnerable packages, then explaining each fix in plain words. |
 | “Is this Helm chart ready?” | Reviewing chart metadata, templates, RBAC, resources, probes, and image practices. |
 | “Is this access too broad?” | Auditing Roles, ClusterRoles, bindings, and service-account permissions for least privilege. |
 
@@ -101,6 +102,27 @@ Evidence:
 Fix: change command/args to match the image ENTRYPOINT and CMD.
 ```
 
+### Shrink an image and fix what is risky
+
+```text
+/docker-kubernetes:image-review catalog:1.4.2
+```
+
+You get the biggest layers and a short list of fixes, each with the reason it matters:
+
+```text
+Size: 1.13 GB across 5 layers, base image included
+Biggest layers:
+- 330.0 MB (29%) RUN step: apt-get install, history line 6
+
+Findings:
+1. [high] Possible secrets stored in the image: DB_PASSWORD (environment variable)
+   Why it matters: Anyone who can pull the image can read these values, even if a later step removes them.
+   Fix: Replace the exposed value, then pass it at run time, or use a build secret with RUN --mount=type=secret.
+```
+
+The size review needs only Docker. For vulnerabilities, it reads a Trivy or Grype JSON report, or offers to run a scanner you already have. It asks first, because scanners download data or send your package list to a service.
+
 ### Start with safer manifests
 
 ```text
@@ -130,6 +152,7 @@ Use commands from inside Claude Code with the `docker-kubernetes:` prefix.
 | `/docker-kubernetes:cluster-audit [namespace]` | You want one opt-in, read-only Docker/Kubernetes/RBAC/Helm review. |
 | `/docker-kubernetes:dockerfile [framework]` | You want a production-minded Dockerfile and `.dockerignore`. |
 | `/docker-kubernetes:compose [services]` | You want a local multi-service Compose setup. |
+| `/docker-kubernetes:image-review <image> [report.json]` | An image is too big, or you want to know which problems to fix before shipping it. |
 | `/docker-kubernetes:docker-debug [container-or-error]` | A build, image, or container is failing. |
 | `/docker-kubernetes:k8s-debug <pod> [namespace]` | A pod or workload is not healthy. |
 | `/docker-kubernetes:manifest <description>` | You want Kubernetes YAML from a plain-English description. |
@@ -152,6 +175,7 @@ The plugin itself has no package installation step. These tools unlock the match
 |---|---|
 | Docker and Compose workflows | Docker Desktop or Docker Engine with `docker compose` |
 | Kubernetes workflows | `kubectl` and a valid context, such as Docker Desktop’s `docker-desktop` |
+| Vulnerability review | Trivy, Grype, or Docker Scout, or a report one of them wrote |
 | Helm rendering smoke checks | Helm on your PATH (`brew install helm` on macOS; `winget install Helm.Helm` on Windows) |
 | Hooks | Node.js on your PATH |
 
@@ -175,7 +199,8 @@ When the tools are available, it checks all of the following without leaving a w
 ## Current boundaries
 
 - Helm review is intentionally static; it never runs `helm install` or `helm upgrade`.
-- The plugin does not yet include image scanning, Kustomize workflows, or Helm chart generation.
+- The plugin has no vulnerability scanner of its own. `image-review` explains results from Trivy, Grype, or Docker Scout.
+- The plugin does not yet include Kustomize workflows or Helm chart generation.
 - Windows container scenarios are not specifically tuned.
 
 ## Developing the plugin

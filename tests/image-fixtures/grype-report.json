@@ -1,0 +1,74 @@
+{
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "CVE-2000-0011",
+        "severity": "High",
+        "fix": {
+          "versions": [
+            "3.1.5-r0"
+          ],
+          "state": "fixed"
+        }
+      },
+      "artifact": {
+        "name": "libexample",
+        "version": "3.1.4-r5",
+        "type": "apk",
+        "locations": [
+          {
+            "path": "/lib/apk/db/installed"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "GHSA-xxxx-xxxx-xxxx",
+        "severity": "Critical",
+        "fix": {
+          "versions": [
+            "2.0.1"
+          ],
+          "state": "fixed"
+        }
+      },
+      "artifact": {
+        "name": "example-lib",
+        "version": "2.0.0",
+        "type": "python",
+        "locations": [
+          {
+            "path": "/app/example/METADATA"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2000-0012",
+        "severity": "Negligible",
+        "fix": {
+          "versions": [],
+          "state": "not-fixed"
+        }
+      },
+      "artifact": {
+        "name": "libminor",
+        "version": "1.0",
+        "type": "deb",
+        "locations": [
+          {
+            "path": "/var/lib/dpkg/status"
+          }
+        ]
+      }
+    }
+  ],
+  "source": {
+    "type": "image",
+    "target": {
+      "userInput": "docker:api:1.4.2"
+    }
+  }
+}

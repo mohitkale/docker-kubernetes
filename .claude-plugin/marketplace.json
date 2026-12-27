@@ -10,8 +10,8 @@
     {
       "name": "docker-kubernetes",
       "source": "./",
-      "description": "Safe Docker, Kubernetes, Helm, and RBAC workflows from local debugging to production-ready manifests.",
-      "version": "1.1.2",
+      "description": "Build, review, and debug Docker images and Kubernetes workloads. Generate Dockerfiles, Compose files, and manifests, explain image size and vulnerability fixes in plain words, and audit Helm charts and RBAC.",
+      "version": "1.2.0",
       "author": {
         "name": "Mohit Kale"
       },
